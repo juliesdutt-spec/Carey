@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-kora: #F4EEE2;
+  --color-card: #FFFDF8;
+  --color-ink: #1B1B3A;
+  --color-neel: #3338A8;
+  --color-neel-soft: #E3E4F6;
+  --color-haldi: #F2B705;
+  --color-haldi-soft: #FBE7A1;
+  --color-tulsi: #1F6F4A;
+  --color-tulsi-soft: #D5EADB;
+  --color-sindoor: #C2331F;
+  --color-sindoor-soft: #F6D6CE;
+  --color-sindoor-text: #A32715;
+  --color-mist: #5A5772;
+  --color-stone: #8A8068;
+  --color-line: #D8CDB6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-kora: var(--color-kora);
+  --color-card: var(--color-card);
+  --color-ink: var(--color-ink);
+  --color-neel: var(--color-neel);
+  --color-neel-soft: var(--color-neel-soft);
+  --color-haldi: var(--color-haldi);
+  --color-haldi-soft: var(--color-haldi-soft);
+  --color-tulsi: var(--color-tulsi);
+  --color-tulsi-soft: var(--color-tulsi-soft);
+  --color-sindoor: var(--color-sindoor);
+  --color-sindoor-soft: var(--color-sindoor-soft);
+  --color-sindoor-text: var(--color-sindoor-text);
+  --color-mist: var(--color-mist);
+  --color-stone: var(--color-stone);
+  --color-line: var(--color-line);
+  --color-background: var(--color-kora);
+  --color-foreground: var(--color-ink);
+  --font-display: var(--font-bricolage), var(--font-noto-devanagari), var(--font-noto-telugu), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), var(--font-noto-devanagari), var(--font-noto-telugu), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-kora);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-neel);
+  outline-offset: 2px;
+}
+
+.bg-ink :focus-visible {
+  outline: 3px solid var(--color-haldi);
+  outline-offset: 2px;
 }
