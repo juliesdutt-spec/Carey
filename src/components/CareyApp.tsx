@@ -2,14 +2,18 @@
 
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Clock,
   HelpCircle,
   Home,
+  Menu,
   MessageSquareText,
   Mic,
   PlusCircle,
   RotateCcw,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { BRAND } from "@/config/brand";
@@ -65,6 +69,9 @@ export function CareyApp() {
   );
   const voiceTier = voiceTierOverride ?? detectedTier;
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
@@ -95,6 +102,7 @@ export function CareyApp() {
     (nextTab: NavTab, recordId?: string) => {
       setTab(nextTab);
       setHighlightUpdateId(recordId ?? null);
+      setSidebarOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     []
@@ -199,10 +207,10 @@ export function CareyApp() {
 
   if (!state) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 bg-kora">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 bg-kora">
         <CareyLogo variant="mark" size="lg" decorative />
-        <p className="font-display text-xl font-bold text-ink">
-          Loading {BRAND.name}...
+        <p className="font-display text-2xl font-bold text-ink">
+          Loading {BRAND.name}…
         </p>
       </div>
     );
@@ -210,48 +218,239 @@ export function CareyApp() {
 
   const voiceLabel =
     voiceTier === "V2"
-      ? "Voice: V1 (Wispr/Text) + V2 (In-app mic)"
+      ? "V1 + V2 (Mic)"
       : voiceTier === "V3"
-        ? "Voice: V1 (Wispr/Text) + V3 (Browser speech)"
-        : "Voice: V1 (Wispr/Text only)";
+        ? "V1 + V3 (Browser)"
+        : "V1 (Text)";
 
-  const navItems: { id: NavTab; label: string; icon: typeof Home }[] = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "add", label: "Add", icon: PlusCircle },
-    { id: "timeline", label: "Timeline", icon: Clock },
-    { id: "ask", label: "Ask", icon: MessageSquareText },
-    { id: "handoff", label: "Handoff", icon: ClipboardList },
+  const navItems: { id: NavTab; label: string; fullLabel: string; icon: typeof Home }[] = [
+    { id: "home", label: "Home", fullLabel: "Home", icon: Home },
+    { id: "add", label: "Add", fullLabel: "Add update", icon: PlusCircle },
+    { id: "timeline", label: "Timeline", fullLabel: "Timeline", icon: Clock },
+    { id: "ask", label: "Ask", fullLabel: "Ask Carey", icon: MessageSquareText },
+    { id: "handoff", label: "Handoff", fullLabel: "Handoff", icon: ClipboardList },
   ];
 
+  const pageTitle = navItems.find((i) => i.id === tab)?.fullLabel ?? "Carey";
+
   return (
-    <div className="min-h-screen flex flex-col bg-kora text-ink pb-24 md:pb-0">
-      {/* Global Light Header */}
-      <header className="bg-card border-b-2 border-stone md:sticky md:top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Brand Logo linking to Home */}
+    <div className="min-h-screen flex bg-kora text-ink">
+      {/* ─── DESKTOP SIDEBAR ─── */}
+      <aside
+        className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 bg-ink text-card transition-all duration-200 ${
+          sidebarCollapsed ? "w-[68px]" : "w-[var(--sidebar-width)]"
+        }`}
+      >
+        {/* Sidebar Header */}
+        <div className={`flex items-center border-b border-card/10 ${sidebarCollapsed ? "justify-center px-2 py-4" : "justify-between px-5 py-4"}`}>
+          {sidebarCollapsed ? (
             <button
               type="button"
               onClick={() => handleNavigate("home")}
+              className="cursor-pointer"
               aria-label="Carey home"
-              className="inline-flex items-center rounded-md py-0.5 cursor-pointer"
             >
-              <span className="hidden sm:inline-flex">
-                <CareyLogo variant="primary" size="md" />
-              </span>
-              <span className="inline-flex sm:hidden">
-                <CareyLogo variant="compact" size="sm" />
-              </span>
+              <CareyLogo variant="mark" size="sm" decorative />
             </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleNavigate("home")}
+              className="cursor-pointer"
+              aria-label="Carey home"
+            >
+              <CareyLogo variant="reversed" size="sm" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className={`text-line hover:text-card cursor-pointer ${sidebarCollapsed ? "hidden" : ""}`}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-sm font-bold text-ink">
-                <span>Switch member:</span>
+        {/* Sidebar Navigation */}
+        <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto sidebar-scroll py-3">
+          <ul className="flex flex-col gap-1 px-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => handleNavigate(item.id)}
+                    className={`flex items-center gap-3 w-full rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-neel text-card"
+                        : "text-line hover:text-card hover:bg-card/5"
+                    } ${sidebarCollapsed ? "justify-center" : ""}`}
+                    title={sidebarCollapsed ? item.fullLabel : undefined}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    {!sidebarCollapsed && <span>{item.fullLabel}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Sidebar Footer */}
+        {!sidebarCollapsed && (
+          <div className="border-t border-card/10 px-4 py-3 flex flex-col gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-line">
+              {status.llm ? (
+                <span className="inline-flex items-center gap-1 text-tulsi-soft">
+                  <Check className="w-3 h-3" aria-hidden="true" />
+                  LLM
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-haldi">
+                  <HelpCircle className="w-3 h-3" aria-hidden="true" />
+                  Demo
+                </span>
+              )}
+              <span className="text-card/30">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Mic className="w-3 h-3" aria-hidden="true" />
+                {voiceLabel}
+              </span>
+            </div>
+            <p className="text-[11px] text-card/40 leading-tight">
+              {state.circleName}
+            </p>
+          </div>
+        )}
+      </aside>
+
+      {/* ─── MOBILE SIDEBAR OVERLAY ─── */}
+      {sidebarOpen && (
+        <div className="md:hidden fixed inset-0 z-40">
+          <div
+            className="absolute inset-0 bg-ink/50"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative w-72 max-w-[85vw] h-full bg-ink text-card flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-card/10">
+              <button
+                type="button"
+                onClick={() => handleNavigate("home")}
+                className="cursor-pointer"
+                aria-label="Carey home"
+              >
+                <CareyLogo variant="reversed" size="sm" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="text-line hover:text-card cursor-pointer"
+                aria-label="Close menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav aria-label="Mobile navigation" className="flex-1 py-3 overflow-y-auto">
+              <ul className="flex flex-col gap-1 px-3">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => handleNavigate(item.id)}
+                        className={`flex items-center gap-3 w-full rounded-md px-4 py-3 text-base font-semibold transition-colors cursor-pointer ${
+                          active
+                            ? "bg-neel text-card"
+                            : "text-line hover:text-card hover:bg-card/5"
+                        }`}
+                      >
+                        <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span>{item.fullLabel}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <div className="border-t border-card/10 px-5 py-3 text-xs text-line">
+              <p>{state.circleName}</p>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* ─── MAIN CONTENT AREA ─── */}
+      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-200 ${
+        sidebarCollapsed ? "md:ml-[68px]" : "md:ml-[var(--sidebar-width)]"
+      }`}>
+        {/* ─── TOP HEADER ─── */}
+        <header className="sticky top-0 z-20 bg-card border-b border-line">
+          <div className="max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-3 h-14 md:h-[60px]">
+              {/* Mobile: hamburger + page title */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  className="md:hidden p-1.5 rounded-md text-ink hover:bg-kora cursor-pointer"
+                  aria-label="Open menu"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("home")}
+                  className="md:hidden cursor-pointer"
+                  aria-label="Carey home"
+                >
+                  <CareyLogo variant="mark" size="sm" decorative />
+                </button>
+                <h1 className="text-lg md:text-xl font-display font-bold text-ink">
+                  {pageTitle}
+                </h1>
+              </div>
+
+              {/* Right: member selector + reset */}
+              <div className="flex items-center gap-2 md:gap-3">
+                <label className="hidden sm:flex items-center gap-2 text-sm font-medium text-mist">
+                  <span className="hidden lg:inline">Member:</span>
+                  <select
+                    aria-label="Switch member"
+                    value={state.activeMemberId}
+                    onChange={(e) => handleSwitchMember(e.target.value)}
+                    className="rounded-md border border-line bg-card px-2.5 py-1.5 text-sm font-medium text-ink"
+                  >
+                    {state.members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-kora px-2.5 py-1.5 text-sm font-semibold text-ink hover:bg-neel-soft cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Reset demo</span>
+                </button>
+
+                {/* Mobile member selector */}
                 <select
                   aria-label="Switch member"
                   value={state.activeMemberId}
                   onChange={(e) => handleSwitchMember(e.target.value)}
-                  className="rounded-md border-2 border-stone bg-card px-3 py-2 text-base font-medium text-ink"
+                  className="sm:hidden rounded-md border border-line bg-card px-2 py-1.5 text-sm font-medium text-ink max-w-[100px]"
                 >
                   {state.members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -259,51 +458,104 @@ export function CareyApp() {
                     </option>
                   ))}
                 </select>
-              </label>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                className="inline-flex items-center gap-1.5 rounded-md border-2 border-stone bg-kora px-3.5 py-2 text-base font-semibold text-ink hover:bg-neel-soft cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                <span>Reset demo</span>
-              </button>
+            {/* Status indicators - subtle row */}
+            <div className="flex items-center gap-2 pb-2 -mt-1 text-xs">
+              <span className="inline-flex items-center gap-1 text-stone">
+                Demo data
+              </span>
+              <span className="text-line">·</span>
+              {status.llm ? (
+                <span className="inline-flex items-center gap-1 text-tulsi font-medium">
+                  <Check className="w-3 h-3" aria-hidden="true" />
+                  LLM ({status.model})
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-stone font-medium">
+                  <HelpCircle className="w-3 h-3" aria-hidden="true" />
+                  Demo mode
+                </span>
+              )}
+              <span className="text-line">·</span>
+              <span className="inline-flex items-center gap-1 text-stone">
+                <Mic className="w-3 h-3" aria-hidden="true" />
+                Voice: {voiceLabel}
+              </span>
             </div>
           </div>
+        </header>
 
-          {/* Honest Rectangular Status Badges */}
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-stone bg-kora px-2.5 py-1 font-semibold text-ink">
-              Demo: synthetic data only.
-            </span>
+        {/* ─── PAGE CONTENT ─── */}
+        <main className="flex-1">
+          {tab === "home" && (
+            <HomeScreen
+              state={state}
+              onSelectPerson={handleSelectPerson}
+              onNavigate={handleNavigate}
+            />
+          )}
+          {tab === "add" && (
+            <AddUpdateScreen
+              state={state}
+              transcribeAvailable={status.transcribe}
+              onSaveUpdate={handleSaveUpdate}
+              onCancel={() => handleNavigate("home")}
+              onVoiceTierDetected={setVoiceTierOverride}
+            />
+          )}
+          {tab === "timeline" && (
+            <TimelineScreen
+              state={state}
+              highlightUpdateId={highlightUpdateId}
+              onToggleTaskDone={handleToggleTaskDone}
+              onConfirmTask={handleConfirmTask}
+              onEditUpdate={handleEditUpdate}
+              onDeleteUpdate={handleDeleteUpdate}
+            />
+          )}
+          {tab === "ask" && (
+            <AskScreen
+              state={state}
+              transcribeAvailable={status.transcribe}
+              onOpenRecord={(id) => handleNavigate("timeline", id)}
+              onVoiceTierDetected={setVoiceTierOverride}
+            />
+          )}
+          {tab === "handoff" && <HandoffScreen state={state} />}
+        </main>
 
-            {status.llm ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-tulsi px-2.5 py-1 font-semibold text-card">
-                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Mode: LLM ({status.model})</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-stone border-l-4 border-l-haldi bg-haldi-soft px-2.5 py-1 font-semibold text-ink">
-                <HelpCircle
-                  className="w-3.5 h-3.5 shrink-0 text-ink"
-                  aria-hidden="true"
-                />
-                <span>Mode: Demo (no API key)</span>
-              </span>
-            )}
-
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-stone bg-card px-2.5 py-1 font-semibold text-mist">
-              <Mic className="w-3.5 h-3.5 shrink-0 text-neel" aria-hidden="true" />
-              <span>{voiceLabel}</span>
-            </span>
+        {/* ─── FOOTER ─── */}
+        <footer className="bg-ink text-card/70 border-t border-card/10 mt-auto pb-16 md:pb-0">
+          <div className="max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-4">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="hidden sm:block shrink-0">
+                <CareyLogo variant="reversed" size="sm" />
+              </div>
+              <div className="text-xs leading-relaxed flex flex-col gap-1 max-w-xl">
+                <p>
+                  <strong className="text-card">Coordination only:</strong> Carey
+                  does not provide medical diagnosis, treatment advice, triage, or
+                  emergency support. AI summaries are not a clinical record.
+                </p>
+                <p>
+                  <strong className="text-card">Single-device prototype:</strong>{" "}
+                  All records live in this browser&apos;s localStorage. &ldquo;Switch
+                  member&rdquo; simulates relatives on one device; there is no
+                  multi-user sync, push notifications, or live monitoring.
+                </p>
+              </div>
+            </div>
           </div>
+        </footer>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-2 pt-2 border-t border-line"
-          >
+        {/* ─── MOBILE BOTTOM NAVIGATION ─── */}
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t border-line z-30"
+        >
+          <div className="grid grid-cols-5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -313,114 +565,21 @@ export function CareyApp() {
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => handleNavigate(item.id)}
-                  className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-base font-semibold transition-colors cursor-pointer ${
+                  className={`flex flex-col items-center justify-center py-2 px-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                     active
-                      ? "bg-neel text-card border-b-4 border-haldi"
-                      : "bg-transparent text-ink border border-transparent hover:bg-kora hover:border-stone"
+                      ? "text-neel"
+                      : "text-mist hover:text-ink"
                   }`}
                 >
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                  <span>
-                    {item.id === "add"
-                      ? "Add update"
-                      : item.id === "ask"
-                        ? "Ask Carey"
-                        : item.label}
-                  </span>
+                  <Icon className={`w-5 h-5 mb-0.5 ${active ? "text-neel" : ""}`} aria-hidden="true" />
+                  <span>{item.label}</span>
+                  {active && <span className="block w-5 h-0.5 bg-haldi mt-0.5" />}
                 </button>
               );
             })}
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 w-full">
-        {tab === "home" && (
-          <HomeScreen
-            state={state}
-            onSelectPerson={handleSelectPerson}
-            onNavigate={handleNavigate}
-          />
-        )}
-        {tab === "add" && (
-          <AddUpdateScreen
-            state={state}
-            transcribeAvailable={status.transcribe}
-            onSaveUpdate={handleSaveUpdate}
-            onCancel={() => handleNavigate("home")}
-            onVoiceTierDetected={setVoiceTierOverride}
-          />
-        )}
-        {tab === "timeline" && (
-          <TimelineScreen
-            state={state}
-            highlightUpdateId={highlightUpdateId}
-            onToggleTaskDone={handleToggleTaskDone}
-            onConfirmTask={handleConfirmTask}
-            onEditUpdate={handleEditUpdate}
-            onDeleteUpdate={handleDeleteUpdate}
-          />
-        )}
-        {tab === "ask" && (
-          <AskScreen
-            state={state}
-            transcribeAvailable={status.transcribe}
-            onOpenRecord={(id) => handleNavigate("timeline", id)}
-            onVoiceTierDetected={setVoiceTierOverride}
-          />
-        )}
-        {tab === "handoff" && <HandoffScreen state={state} />}
-      </main>
-
-      {/* Dark Ink Safety & Brand Footer */}
-      <footer className="w-full bg-ink text-card border-t-4 border-haldi mt-8">
-        <div className="max-w-5xl w-full mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="shrink-0">
-            <CareyLogo variant="reversed" size="md" />
           </div>
-          <div className="text-sm text-line flex flex-col gap-1.5 max-w-2xl">
-            <p>
-              <strong className="text-card">Coordination only:</strong> Carey
-              does not provide medical diagnosis, treatment advice, triage, or
-              emergency support. AI summaries are not a clinical record.
-            </p>
-            <p>
-              <strong className="text-card">Single-device prototype:</strong>{" "}
-              All records live in this browser&apos;s localStorage. &ldquo;Switch
-              member&rdquo; simulates relatives on one device; there is no
-              multi-user sync, push notifications, or live monitoring.
-            </p>
-          </div>
-        </div>
-      </footer>
-
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t-2 border-stone z-30 grid grid-cols-5"
-      >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? "page" : undefined}
-              onClick={() => handleNavigate(item.id)}
-              className={`flex flex-col items-center justify-center py-2.5 px-1 text-xs font-semibold cursor-pointer ${
-                active
-                  ? "bg-neel text-card border-t-4 border-haldi font-bold"
-                  : "text-ink hover:bg-kora"
-              }`}
-            >
-              <Icon className="w-6 h-6 mb-0.5" aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }

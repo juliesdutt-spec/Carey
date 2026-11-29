@@ -16,6 +16,8 @@
   --color-mist: #5A5772;
   --color-stone: #8A8068;
   --color-line: #D8CDB6;
+
+  --sidebar-width: 252px;
 }
 
 @theme inline {
@@ -60,4 +62,16 @@ h1, h2, h3, h4, .font-display {
 .bg-ink :focus-visible {
   outline: 3px solid var(--color-haldi);
   outline-offset: 2px;
+}
+
+/* Scrollbar styling for sidebar */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 2px;
 }

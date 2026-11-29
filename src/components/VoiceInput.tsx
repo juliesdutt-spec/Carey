@@ -109,7 +109,6 @@ export function VoiceInput({
   }, []);
 
   if (tier === "V4") {
-    // Never show a mic that does not work
     return null;
   }
 
@@ -272,18 +271,18 @@ export function VoiceInput({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         {!recording ? (
           <button
             type="button"
             disabled={transcribing}
             onClick={tier === "V2" ? startV2Recording : startV3Recognition}
-            className="inline-flex items-center gap-2 rounded-md border-2 border-neel bg-card px-4 py-3 text-[18px] font-semibold text-neel transition-colors hover:bg-neel-soft cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md border border-neel bg-card px-3.5 py-2.5 text-sm font-semibold text-neel transition-colors hover:bg-neel-soft cursor-pointer disabled:opacity-50"
           >
-            <Mic className="w-5 h-5" aria-hidden="true" />
+            <Mic className="w-4 h-4" aria-hidden="true" />
             <span>
               {transcribing
-                ? "Transcribing..."
+                ? "Transcribing…"
                 : tier === "V2"
                   ? label
                   : "Dictate (browser mic)"}
@@ -293,17 +292,17 @@ export function VoiceInput({
           <button
             type="button"
             onClick={stopRecording}
-            className="inline-flex items-center gap-2 rounded-md border-2 border-sindoor bg-sindoor px-4 py-3 text-[18px] font-semibold text-card cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md border border-sindoor bg-sindoor px-3.5 py-2.5 text-sm font-semibold text-card cursor-pointer"
           >
-            <Square className="w-5 h-5" aria-hidden="true" />
+            <Square className="w-4 h-4" aria-hidden="true" />
             <span>
               Stop {tier === "V2" ? `(${formatTimer(seconds)} / 01:30)` : ""}
             </span>
           </button>
         )}
-        <span className="text-sm font-medium text-mist">
+        <span className="text-xs font-medium text-mist">
           {tier === "V2"
-            ? "In-app mic (90s max, verbatim audio)"
+            ? "In-app mic (90s max)"
             : "Browser speech (en-IN)"}
         </span>
       </div>
@@ -311,7 +310,7 @@ export function VoiceInput({
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-sindoor bg-sindoor-soft px-3 py-2 text-base font-medium text-sindoor-text"
+          className="rounded-md border border-sindoor bg-sindoor-soft px-3 py-2 text-sm font-medium text-sindoor-text"
         >
           {error}
         </p>

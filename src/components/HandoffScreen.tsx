@@ -65,15 +65,15 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
   };
 
   return (
-    <div className="max-w-5xl w-full mx-auto px-4 py-7 flex flex-col gap-6">
+    <div className="max-w-[1360px] w-full mx-auto px-4 md:px-6 lg:px-8 py-6 pb-24 md:pb-6 flex flex-col gap-5">
       {/* Header & Controls */}
-      <section className="bg-card border-l-4 border-ink p-5 sm:p-6 flex flex-col gap-4">
+      <section className="bg-card rounded-md border-l-4 border-ink p-5 md:p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink">
+            <h2 className="text-xl md:text-2xl font-bold text-ink">
               Caregiver handoff
             </h2>
-            <p className="text-base text-mist mt-0.5">
+            <p className="text-sm text-mist mt-0.5">
               Built deterministically from saved records (no AI invention).
             </p>
           </div>
@@ -82,16 +82,16 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-md border-2 border-stone bg-card px-4 py-2.5 text-base font-semibold text-ink hover:bg-neel-soft cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-stone bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-neel-soft cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-5 h-5 text-tulsi" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-tulsi" aria-hidden="true" />
                   <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-5 h-5" aria-hidden="true" />
+                  <Copy className="w-4 h-4" aria-hidden="true" />
                   <span>Copy</span>
                 </>
               )}
@@ -99,21 +99,21 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-2 rounded-md border-2 border-neel bg-neel px-4 py-2.5 text-base font-semibold text-card cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md bg-neel px-3 py-2 text-sm font-semibold text-card cursor-pointer"
             >
-              <Download className="w-5 h-5" aria-hidden="true" />
+              <Download className="w-4 h-4" aria-hidden="true" />
               <span>Download .txt</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <label className="flex flex-col gap-1 text-base font-bold text-ink">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
             <span>Person</span>
             <select
               value={personId}
               onChange={(e) => setPersonId(e.target.value)}
-              className="rounded-md border-2 border-stone bg-card px-3 py-2.5 text-[18px] font-normal text-ink"
+              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
             >
               {state.people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -122,29 +122,29 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-base font-bold text-ink">
+          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
             <span>From</span>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-md border-2 border-stone bg-card px-3 py-2.5 text-[18px] font-normal text-ink"
+              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
             />
           </label>
-          <label className="flex flex-col gap-1 text-base font-bold text-ink">
+          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
             <span>To</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-md border-2 border-stone bg-card px-3 py-2.5 text-[18px] font-normal text-ink"
+              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
             />
           </label>
         </div>
       </section>
 
-      {/* Six Deterministic Sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* Six Sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <HandoffSection
           title="What happened"
           tone="card"
@@ -154,11 +154,11 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
           {report.whatHappened.length === 0 ? (
             <EmptyNote text="No updates in this date range." />
           ) : (
-            <ul className="border-l-2 border-stone pl-3.5 flex flex-col divide-y divide-line">
+            <ul className="border-l-2 border-line pl-3 flex flex-col divide-y divide-line">
               {report.whatHappened.map((u) => (
-                <li key={u.id} className="py-2.5 first:pt-0 last:pb-0">
-                  <div className="font-bold text-ink">{u.summary}</div>
-                  <div className="text-sm font-medium text-mist">
+                <li key={u.id} className="py-2 first:pt-0 last:pb-0">
+                  <div className="font-bold text-ink text-[15px]">{u.summary}</div>
+                  <div className="text-xs font-medium text-mist">
                     {u.eventDate ? formatDateDisplay(u.eventDate) : "Date unclear"}
                   </div>
                 </li>
@@ -176,13 +176,13 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
           {report.completed.length === 0 ? (
             <EmptyNote text="Nothing marked completed in this range." />
           ) : (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               {report.completed.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-stone bg-card p-3 flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-md border border-line bg-card p-2.5 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div className="text-ink">
+                  <div className="text-ink text-[15px]">
                     <span className="font-bold">{i.task.title}</span>
                     {i.ownerName ? ` (${i.ownerName})` : ""}
                   </div>
@@ -202,15 +202,15 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
           {report.pending.length === 0 ? (
             <EmptyNote text="No pending tasks." />
           ) : (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               {report.pending.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-stone bg-card p-3 flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-md border border-line bg-card p-2.5 flex flex-wrap items-center justify-between gap-2"
                 >
                   <div>
-                    <span className="font-bold text-ink">{i.task.title}</span>{" "}
-                    <span className="text-sm text-mist block sm:inline">
+                    <span className="font-bold text-ink text-[15px]">{i.task.title}</span>{" "}
+                    <span className="text-xs text-mist block sm:inline">
                       (
                       {i.task.dueDate
                         ? `due ${formatDateDisplay(i.task.dueDate)}`
@@ -238,12 +238,12 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               {report.upcomingDeadlines.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-stone bg-kora p-3 text-ink"
+                  className="rounded-md border border-line bg-kora p-2.5 text-ink"
                 >
-                  <span className="font-bold text-neel">
+                  <span className="font-bold text-neel text-sm">
                     {formatDateDisplay(i.task.dueDate)}:
                   </span>{" "}
-                  <span className="font-semibold">{i.task.title}</span>
+                  <span className="font-semibold text-[15px]">{i.task.title}</span>
                 </li>
               ))}
             </ul>
@@ -263,7 +263,7 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               {report.confirmedResponsibility.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-stone bg-card p-3 text-ink"
+                  className="rounded-md border border-line bg-card p-2.5 text-ink text-[15px]"
                 >
                   <strong>{i.ownerName}:</strong> {i.task.title}
                 </li>
@@ -281,18 +281,18 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
           {report.needsClarification.length === 0 ? (
             <EmptyNote text="Nothing needing clarification." />
           ) : (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               {report.needsClarification.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-stone bg-card p-3 flex flex-col gap-1"
+                  className="rounded-md border border-line bg-card p-2.5 flex flex-col gap-1"
                 >
-                  <div className="font-bold text-ink">
+                  <div className="font-bold text-ink text-[15px]">
                     {i.task.title}
                     {i.ownerName ? ` (${i.ownerName})` : ""}
                   </div>
                   {i.note && (
-                    <div className="text-sm font-semibold text-ink bg-haldi-soft border-l-4 border-haldi px-2.5 py-1 rounded-md">
+                    <div className="text-xs font-semibold text-ink bg-haldi-soft border-l-4 border-haldi px-2.5 py-1 rounded-md">
                       {i.note}
                     </div>
                   )}
@@ -338,8 +338,8 @@ function HandoffSection({
           : "border-stone";
 
   return (
-    <section className={`${toneClass} border-l-4 ${borderClass} p-5 flex flex-col gap-3`}>
-      <h3 className="text-xl font-bold text-ink flex items-center gap-2">
+    <section className={`${toneClass} rounded-md border-l-4 ${borderClass} p-4 flex flex-col gap-3`}>
+      <h3 className="text-base font-bold text-ink flex items-center gap-2">
         {icon}
         <span>{title}</span>
       </h3>
@@ -349,5 +349,5 @@ function HandoffSection({
 }
 
 function EmptyNote({ text }: { text: string }) {
-  return <p className="text-base text-mist">{text}</p>;
+  return <p className="text-sm text-mist">{text}</p>;
 }
