@@ -8,6 +8,7 @@ import {
   sanitizeNextPath,
 } from "../auth/validation";
 import { getSupabasePublicConfig, isSupabaseConfigured } from "../supabase/config";
+import { askDemo, extractDemo } from "../demo-parser";
 
 describe("auth/validation.ts — input schemas & redirect safety", () => {
   it("validates SignInSchema cleanly", () => {
@@ -96,5 +97,58 @@ describe("supabase/config.ts — honest public env checks", () => {
       url: "https://abcxyz.supabase.co",
       publishableKey: "sb_publishable_demo_token",
     });
+  });
+});
+
+describe("demo-parser.ts — regex-escaping ReDoS hardening", () => {
+  it("escapes unbalanced regex syntax without throwing and matches literal metacharacters safely", () => {
+    const people = [
+      { id: "p-unbalanced", name: "(Dad)+ [Care", relation: "Father" },
+      { id: "p-dotted", name: "Dad.Rao+1", relation: "Father" },
+    ];
+    const members = [
+      { id: "m-unbalanced", name: "Ravi.*(Coordinator", role: "Primary", isCoordinator: true },
+      { id: "m-dotted", name: "Ravi.Rao+2", role: "Helper" },
+    ];
+
+    // Must not throw SyntaxError on unbalanced regex metacharacters
+    const safeExtract = extractDemo(
+      "(Dad)+ [Care has a blood test tomorrow.",
+      "2026-11-30",
+      people,
+      members
+    );
+    expect(safeExtract.tasks.length).toBeGreaterThanOrEqual(1);
+
+    // Must match literal metacharacters between word boundaries cleanly
+    const extracted = extractDemo(
+      "Ravi.Rao+2 will take Dad.Rao+1 for a checkup tomorrow.",
+      "2026-11-30",
+      people,
+      members
+    );
+
+    expect(extracted.personId).toBe("p-dotted");
+    expect(extracted.tasks.length).toBeGreaterThanOrEqual(1);
+    expect(extracted.tasks.some((t) => t.ownerId === "m-dotted")).toBe(true);
+
+    // Must not match '.' as wildcard
+    const wildcardAttempt = extractDemo(
+      "DadXRao+1 has a checkup tomorrow.",
+      "2026-11-30",
+      people,
+      members
+    );
+    expect(wildcardAttempt.personId).toBeNull();
+
+    const asked = askDemo(
+      "What is pending for (Dad)+ [Care?",
+      [],
+      [],
+      people,
+      members
+    );
+    expect(asked.mode).toBe("demo");
+    expect(asked.found).toBe(false);
   });
 });

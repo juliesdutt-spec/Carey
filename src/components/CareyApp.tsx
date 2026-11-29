@@ -726,6 +726,20 @@ export function CareyApp({
                   there is no multi-user sync, push notifications, or live
                   monitoring.
                 </p>
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <Link
+                    href="/privacy"
+                    className="font-semibold text-neel underline hover:text-ink"
+                  >
+                    Privacy Policy
+                  </Link>
+                  <Link
+                    href="/terms"
+                    className="font-semibold text-neel underline hover:text-ink"
+                  >
+                    Terms &amp; Conditions
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

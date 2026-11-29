@@ -103,12 +103,17 @@ function postProcessLlmOutput(
   };
 }
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
+
 export async function POST(req: Request) {
   let body: z.infer<typeof RequestSchema>;
   try {
     body = RequestSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const { text, today, roster } = body;
@@ -117,7 +122,8 @@ export async function POST(req: Request) {
 
   if (!apiKey) {
     return NextResponse.json(
-      extractDemo(text, today, roster.people, roster.members)
+      extractDemo(text, today, roster.people, roster.members),
+      { headers: NO_STORE_HEADERS }
     );
   }
 
@@ -198,7 +204,8 @@ export async function POST(req: Request) {
           today,
           roster.people,
           roster.members
-        )
+        ),
+        { headers: NO_STORE_HEADERS }
       );
     } catch {
       // Retry once on invalid JSON or transient error
@@ -212,6 +219,7 @@ export async function POST(req: Request) {
       roster.people,
       roster.members,
       "Gemini extraction failed or returned invalid JSON; fell back to Demo mode."
-    )
+    ),
+    { headers: NO_STORE_HEADERS }
   );
 }

@@ -25,6 +25,10 @@ const ACTION_VERBS_RE =
 const COMPLETED_CUE_RE =
   /\b(already\s+(?:done|bought|booked|completed|paid|collected|picked up)|completed|finished)\b/i;
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function splitSentences(text: string): string[] {
   return text
     .split(/(?<=[.!?])\s+|\n+/)
@@ -37,7 +41,7 @@ function detectPersonInText(
   people: Person[]
 ): { personId: string | null; personNameRaw: string | null; flag: string | null } {
   for (const p of people) {
-    const re = new RegExp(`\\b${p.name}\\b`, "i");
+    const re = new RegExp(`\\b${escapeRegExp(p.name)}\\b`, "i");
     if (re.test(text)) {
       return { personId: p.id, personNameRaw: p.name, flag: null };
     }
@@ -71,7 +75,7 @@ function detectCommitmentInSentence(
   // Find any member name mentioned in the sentence
   let matchedMember: Member | null = null;
   for (const m of members) {
-    const re = new RegExp(`\\b${m.name}\\b`, "i");
+    const re = new RegExp(`\\b${escapeRegExp(m.name)}\\b`, "i");
     if (re.test(sentence)) {
       matchedMember = m;
       break;
@@ -346,7 +350,7 @@ export function askDemo(
 
   const qLower = question.toLowerCase();
   const targetPerson = people.find((p) =>
-    new RegExp(`\\b${p.name}\\b`, "i").test(qLower)
+    new RegExp(`\\b${escapeRegExp(p.name)}\\b`, "i").test(qLower)
   );
 
   const wantsPending = /\b(pending|todo|to-do|due|upcoming|left|open|unconfirmed)\b/i.test(qLower);

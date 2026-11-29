@@ -20,19 +20,33 @@ export interface AuthActionState {
   fieldErrors?: Record<string, string[]>;
 }
 
+const SAFE_HOST_RE = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/;
+
 async function resolveAppOrigin(): Promise<string> {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicit) {
     return explicit.replace(/\/$/, "");
   }
+
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto =
-    h.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
-      ? "http"
-      : "https");
-  return `${proto}://${host}`;
+  const rawHost = (h.get("x-forwarded-host") ?? h.get("host") ?? "")
+    .split(",")[0]
+    .trim();
+
+  if (rawHost && SAFE_HOST_RE.test(rawHost)) {
+    const proto =
+      rawHost.startsWith("localhost") || rawHost.startsWith("127.0.0.1")
+        ? "http"
+        : "https";
+    return `${proto}://${rawHost}`;
+  }
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl && SAFE_HOST_RE.test(vercelUrl)) {
+    return `https://${vercelUrl}`;
+  }
+
+  return "http://localhost:3000";
 }
 
 export async function signInAction(

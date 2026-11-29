@@ -8,6 +8,7 @@ import {
   updatePasswordAction,
 } from "@/app/actions/auth";
 import { CareyLogo } from "./CareyLogo";
+import { PasswordInput } from "./PasswordInput";
 
 const INITIAL_STATE: AuthActionState = { status: "idle" };
 
@@ -41,7 +42,7 @@ export function UpdatePasswordForm({ email }: { email: string }) {
               Set a new password
             </h1>
             <p className="text-[15px] text-mist mt-1">
-              Signed in as <strong className="text-ink">{email}</strong>
+              Signed in as <strong className="text-ink break-all">{email}</strong>
             </p>
           </div>
 
@@ -63,21 +64,26 @@ export function UpdatePasswordForm({ email }: { email: string }) {
               >
                 New password
               </label>
-              <input
+              <PasswordInput
                 id="new-password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
-                required
-                aria-invalid={Boolean(state.fieldErrors?.password)}
-                className="carey-control min-h-[44px] px-3.5 py-2.5 text-[16px]"
+                hasError={Boolean(state.fieldErrors?.password)}
+                describedBy={
+                  state.fieldErrors?.password
+                    ? "new-password-error"
+                    : "new-password-help"
+                }
               />
               {state.fieldErrors?.password ? (
-                <p className="text-[14px] font-medium text-sindoor-text">
+                <p
+                  id="new-password-error"
+                  className="text-[14px] font-medium text-sindoor-text"
+                >
                   {state.fieldErrors.password[0]}
                 </p>
               ) : (
-                <p className="text-[13px] text-mist">
+                <p id="new-password-help" className="text-[13px] text-mist">
                   At least 8 characters with letters and a number.
                 </p>
               )}
@@ -90,17 +96,22 @@ export function UpdatePasswordForm({ email }: { email: string }) {
               >
                 Confirm new password
               </label>
-              <input
+              <PasswordInput
                 id="confirm-new-password"
                 name="confirmPassword"
-                type="password"
                 autoComplete="new-password"
-                required
-                aria-invalid={Boolean(state.fieldErrors?.confirmPassword)}
-                className="carey-control min-h-[44px] px-3.5 py-2.5 text-[16px]"
+                hasError={Boolean(state.fieldErrors?.confirmPassword)}
+                describedBy={
+                  state.fieldErrors?.confirmPassword
+                    ? "confirm-new-password-error"
+                    : undefined
+                }
               />
               {state.fieldErrors?.confirmPassword && (
-                <p className="text-[14px] font-medium text-sindoor-text">
+                <p
+                  id="confirm-new-password-error"
+                  className="text-[14px] font-medium text-sindoor-text"
+                >
                   {state.fieldErrors.confirmPassword[0]}
                 </p>
               )}
