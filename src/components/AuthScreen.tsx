@@ -21,6 +21,7 @@ import {
   signUpAction,
 } from "@/app/actions/auth";
 import { BRAND } from "@/config/brand";
+import { AuthBackdrop } from "./AuthBackdrop";
 import { CareyLogo } from "./CareyLogo";
 import { PasswordInput } from "./PasswordInput";
 
@@ -74,21 +75,28 @@ export function AuthScreen({ supabaseConfigured, nextPath }: AuthScreenProps) {
   const copy = MODE_COPY[mode];
 
   return (
-    <div className="min-h-screen flex flex-col bg-kora text-ink pb-[env(safe-area-inset-bottom)]">
-      {/* Compact Header (visible logo + quick Demo preview link) */}
-      <header className="bg-card border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div className="relative isolate min-h-screen flex flex-col bg-kora text-ink overflow-x-clip pb-[env(safe-area-inset-bottom)]">
+      <AuthBackdrop />
+
+      {/* Header */}
+      <header className="relative z-10 bg-card border-b border-line">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2.5">
           <Link
             href="/login"
-            className="inline-flex items-center rounded-[6px] p-0.5"
+            className="inline-flex items-center rounded-[6px] p-0.5 shrink-0"
             aria-label={`${BRAND.name} — ${BRAND.tagline}`}
           >
-            <CareyLogo variant="primary" size="sm" />
+            <span className="sm:hidden">
+              <CareyLogo variant="primary" size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <CareyLogo variant="primary" size="md" />
+            </span>
           </Link>
 
           <Link
             href="/demo"
-            className="carey-btn carey-btn-secondary min-h-[40px] px-3 py-1.5 text-[14px] bg-kora shrink-0"
+            className="carey-btn carey-btn-secondary min-h-[42px] px-3.5 py-2 text-[14px] bg-kora hover:bg-neel-soft shrink-0"
           >
             <span>Explore Demo Mode</span>
             <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -97,37 +105,51 @@ export function AuthScreen({ supabaseConfigured, nextPath }: AuthScreenProps) {
       </header>
 
       {/* Main Split-Screen (Desktop) / Form-First Stack (Mobile) */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 flex flex-col justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-12 items-start">
           {/* LEFT BRAND PANEL (Desktop left side; sits cleanly below form on mobile) */}
-          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-6 lg:py-2">
+          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-6 lg:gap-8 lg:py-3">
             {/* Editorial Headline & Copy */}
-            <div className="hidden lg:flex flex-col gap-3">
-              <span className="inline-flex self-start items-center gap-1.5 rounded-[4px] border border-stone bg-card px-2.5 py-1 text-[13px] font-semibold text-ink">
-                <ShieldCheck className="w-4 h-4 text-tulsi shrink-0" strokeWidth={2} aria-hidden="true" />
+            <div className="hidden lg:flex flex-col gap-4">
+              <span className="inline-flex self-start items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-[13px] font-semibold text-ink">
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-tulsi-soft text-tulsi shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
+                </span>
                 <span>Shared Family Care Memory</span>
+                <span className="w-2 h-2 rounded-full bg-haldi shrink-0" aria-hidden="true" />
               </span>
 
-              <h1 className="font-display text-[36px] xl:text-[40px] font-bold tracking-tight text-ink leading-[1.15]">
-                Care that stays connected.
-              </h1>
+              <div className="flex flex-col gap-3">
+                <h1 className="font-display text-[36px] xl:text-[42px] font-bold tracking-tight text-ink leading-[1.12]">
+                  Care that stays connected.
+                </h1>
 
-              <p className="text-[18px] leading-[1.55] text-mist max-w-xl">
+                {/* Subtle editorial accent bar echoing Carey's underline motif */}
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="w-12 h-[3px] rounded-full bg-haldi" />
+                  <span className="w-4 h-[3px] rounded-full bg-neel-soft border border-line" />
+                  <span className="w-2.5 h-[3px] rounded-full bg-tulsi-soft border border-line" />
+                </div>
+              </div>
+
+              <p className="text-[18px] leading-[1.58] text-mist max-w-xl">
                 Keep your family informed, your care tasks organized, and the
                 important moments remembered — wherever life takes you.
               </p>
             </div>
 
             {/* Subtle Architectural Line-Art Family Coordination Preview (Haldi, Neel & Tulsi accents) */}
-            <div className="rounded-[8px] border border-stone bg-card p-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
-                <div className="flex items-center gap-2.5">
-                  <CareyLogo variant="mark" size="sm" decorative />
-                  <span className="font-display text-[17px] font-bold text-ink">
+            <div className="rounded-[10px] border border-stone bg-card p-5 sm:p-6 flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-line">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center justify-center rounded-[8px] border border-line bg-kora p-1.5 shrink-0">
+                    <CareyLogo variant="mark" size="sm" decorative />
+                  </span>
+                  <span className="font-display text-[17px] font-bold text-ink leading-[1.25]">
                     How Carey helps families coordinate
                   </span>
                 </div>
-                <span className="inline-flex items-center rounded-[4px] border border-stone bg-haldi-soft px-2 py-0.5 text-[12px] font-semibold text-ink">
+                <span className="inline-flex items-center rounded-[4px] border border-haldi bg-haldi-soft px-2.5 py-0.5 text-[12px] font-semibold text-ink shrink-0">
                   Source-backed
                 </span>
               </div>
@@ -188,7 +210,11 @@ export function AuthScreen({ supabaseConfigured, nextPath }: AuthScreenProps) {
               <h1 className="font-display text-[26px] sm:text-[30px] font-bold tracking-tight text-ink leading-[1.2]">
                 Care that stays connected.
               </h1>
-              <p className="text-[15px] text-mist mt-1 leading-[1.45]">
+              <div className="flex items-center gap-1.5 mt-2" aria-hidden="true">
+                <span className="w-10 h-[3px] rounded-full bg-haldi" />
+                <span className="w-3.5 h-[3px] rounded-full bg-neel-soft border border-line" />
+              </div>
+              <p className="text-[15px] text-mist mt-2 leading-[1.45]">
                 Keep your family informed and care tasks organized, wherever you are.
               </p>
             </div>
@@ -640,14 +666,14 @@ export function AuthScreen({ supabaseConfigured, nextPath }: AuthScreenProps) {
                 By continuing, you acknowledge that you have read our{" "}
                 <Link
                   href="/privacy"
-                  className="font-semibold text-neel underline hover:text-ink"
+                  className="font-semibold text-neel underline hover:text-ink whitespace-nowrap"
                 >
                   Privacy Policy
                 </Link>{" "}
                 and agree to our{" "}
                 <Link
                   href="/terms"
-                  className="font-semibold text-neel underline hover:text-ink"
+                  className="font-semibold text-neel underline hover:text-ink whitespace-nowrap"
                 >
                   Terms &amp; Conditions
                 </Link>
@@ -659,7 +685,7 @@ export function AuthScreen({ supabaseConfigured, nextPath }: AuthScreenProps) {
       </main>
 
       {/* Safety Notice Footer */}
-      <footer className="border-t border-line bg-kora mt-auto">
+      <footer className="relative z-10 border-t border-line bg-card mt-auto">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-[13px] leading-[1.5] text-mist flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p>
             <strong className="font-semibold text-ink">Coordination only:</strong>{" "}
