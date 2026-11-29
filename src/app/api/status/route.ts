@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function GET() {
   const hasKey = Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -10,5 +11,6 @@ export async function GET() {
     llm: hasKey,
     transcribe: hasKey,
     model,
+    supabaseConfigured: isSupabaseConfigured(),
   });
 }

@@ -115,6 +115,7 @@ export interface AppStatus {
   llm: boolean;
   transcribe: boolean;
   model: string | null;
+  supabaseConfigured?: boolean;
 }
 
 export type VoiceTier = "V1" | "V2" | "V3" | "V4";

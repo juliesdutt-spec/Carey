@@ -8,17 +8,23 @@ import {
   Clock,
   HelpCircle,
   Home,
+  LogIn,
+  LogOut,
   Menu,
   MessageSquareText,
   Mic,
   PlusCircle,
   RotateCcw,
+  User,
   Users,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { signOutAction } from "@/app/actions/auth";
 import { BRAND } from "@/config/brand";
 import { loadState, resetDemoState, saveState } from "@/lib/storage";
+import type { AuthenticatedAccount } from "@/lib/supabase/types";
 import type {
   AppStatus,
   CareCircleState,
@@ -72,7 +78,15 @@ const PAGE_META: Record<NavTab, { title: string; description: string }> = {
   },
 };
 
-export function CareyApp() {
+interface CareyAppProps {
+  mode?: "authenticated" | "demo";
+  authAccount?: AuthenticatedAccount | null;
+}
+
+export function CareyApp({
+  mode = "demo",
+  authAccount = null,
+}: CareyAppProps) {
   const [state, setState] = useState<CareCircleState | null>(null);
   const [tab, setTab] = useState<NavTab>("home");
   const [highlightUpdateId, setHighlightUpdateId] = useState<string | null>(
@@ -359,21 +373,77 @@ export function CareyApp() {
         </nav>
 
         {/* Rail Footer */}
-        <div className="border-t border-line p-3 shrink-0">
+        <div className="border-t border-line p-3 shrink-0 flex flex-col gap-2">
           {sidebarCollapsed ? (
-            <button
-              type="button"
-              onClick={() => setSidebarCollapsed(false)}
-              className="flex items-center justify-center w-full min-h-[40px] rounded-[6px] border border-stone bg-kora text-ink hover:bg-neel-soft cursor-pointer"
-              aria-label="Expand navigation rail"
-              title="Expand navigation rail"
-            >
-              <ChevronRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-            </button>
+            <div className="flex flex-col gap-2">
+              {mode === "authenticated" && authAccount ? (
+                <Link
+                  href="/profile"
+                  aria-label="Account profile"
+                  title={`Profile (${authAccount.displayName})`}
+                  className="flex items-center justify-center w-full min-h-[40px] rounded-[6px] border border-stone bg-card text-ink hover:bg-neel-soft"
+                >
+                  <User className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  aria-label="Sign in"
+                  title="Sign in"
+                  className="flex items-center justify-center w-full min-h-[40px] rounded-[6px] border border-stone bg-card text-ink hover:bg-neel-soft"
+                >
+                  <LogIn className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(false)}
+                className="flex items-center justify-center w-full min-h-[40px] rounded-[6px] border border-stone bg-kora text-ink hover:bg-neel-soft cursor-pointer"
+                aria-label="Expand navigation rail"
+                title="Expand navigation rail"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          ) : mode === "authenticated" && authAccount ? (
+            <div className="flex flex-col gap-2">
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 rounded-[6px] border border-stone bg-kora px-2.5 py-2 hover:bg-neel-soft transition-colors"
+              >
+                <User className="w-4 h-4 text-neel shrink-0" strokeWidth={2} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-semibold text-ink truncate">
+                    {authAccount.displayName}
+                  </div>
+                  <div className="text-[12px] text-mist truncate">
+                    Account &amp; profile
+                  </div>
+                </div>
+              </Link>
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="carey-btn carey-btn-secondary w-full min-h-[38px] text-[13px] py-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>Log out</span>
+                </button>
+              </form>
+            </div>
           ) : (
-            <p className="text-[13px] leading-[1.4] text-mist px-1">
-              Records stay on this device in browser storage.
-            </p>
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] leading-[1.4] text-mist px-1">
+                Demo Mode · records saved in browser storage.
+              </p>
+              <Link
+                href="/login"
+                className="carey-btn carey-btn-secondary w-full min-h-[38px] text-[13px] py-1.5"
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0 text-neel" strokeWidth={2} aria-hidden="true" />
+                <span>Sign in / Account</span>
+              </Link>
+            </div>
           )}
         </div>
       </aside>
@@ -452,8 +522,38 @@ export function CareyApp() {
               </ul>
             </nav>
 
-            <div className="border-t border-line px-4 py-3 text-[13px] text-mist">
-              {BRAND.tagline}
+            <div className="border-t border-line px-4 py-3 flex flex-col gap-2.5">
+              {mode === "authenticated" && authAccount ? (
+                <>
+                  <Link
+                    href="/profile"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center gap-2 rounded-[6px] border border-stone bg-kora px-3 py-2 text-[14px] font-semibold text-ink hover:bg-neel-soft"
+                  >
+                    <User className="w-4 h-4 text-neel shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span className="truncate">{authAccount.displayName} · Profile</span>
+                  </Link>
+                  <form action={signOutAction}>
+                    <button
+                      type="submit"
+                      className="carey-btn carey-btn-secondary w-full min-h-[40px] text-[14px]"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span>Log out</span>
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setSidebarOpen(false)}
+                  className="carey-btn carey-btn-secondary w-full min-h-[40px] text-[14px]"
+                >
+                  <LogIn className="w-4 h-4 shrink-0 text-neel" strokeWidth={2} aria-hidden="true" />
+                  <span>Sign in / Create account</span>
+                </Link>
+              )}
+              <p className="text-[12px] text-mist">{BRAND.tagline}</p>
             </div>
           </aside>
         </div>
@@ -528,9 +628,19 @@ export function CareyApp() {
 
             {/* Secondary Prototype Mode & Voice Status Strip (Rectangular Badges) */}
             <div className="flex flex-wrap items-center gap-2 pb-2.5 pt-1 border-t border-line/60">
-              <span className="inline-flex items-center rounded-[4px] border border-stone bg-kora px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-ink">
-                Demo: synthetic data
-              </span>
+              {mode === "authenticated" && authAccount ? (
+                <Link
+                  href="/profile"
+                  className="inline-flex items-center gap-1 rounded-[4px] border border-tulsi bg-tulsi-soft px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-ink hover:bg-neel-soft"
+                >
+                  <User className="w-3.5 h-3.5 shrink-0 text-tulsi" strokeWidth={2} aria-hidden="true" />
+                  <span>Account: {authAccount.displayName}</span>
+                </Link>
+              ) : (
+                <span className="inline-flex items-center rounded-[4px] border border-stone bg-kora px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-ink">
+                  Demo: synthetic data
+                </span>
+              )}
 
               {status.llm ? (
                 <span className="inline-flex items-center gap-1 rounded-[4px] border border-tulsi bg-tulsi px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-card">
