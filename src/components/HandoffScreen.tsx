@@ -65,33 +65,38 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
   };
 
   return (
-    <div className="max-w-[1360px] w-full mx-auto px-4 md:px-6 lg:px-8 py-6 pb-24 md:pb-6 flex flex-col gap-5">
-      {/* Header & Controls */}
-      <section className="bg-card rounded-md border-l-4 border-ink p-5 md:p-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6">
+      {/* Coordination Controls Strip */}
+      <section
+        aria-label="Handoff filters and export"
+        className="carey-surface p-5 sm:p-6 flex flex-col gap-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl md:text-2xl font-bold text-ink">
-              Caregiver handoff
+            <h2 className="font-display text-[24px] sm:text-[28px] font-bold text-ink leading-[1.2]">
+              Caregiver handoff for {report.personName}
             </h2>
-            <p className="text-sm text-mist mt-0.5">
-              Built deterministically from saved records (no AI invention).
+            <p className="text-[15px] text-mist mt-1">
+              Built deterministically from saved records between{" "}
+              {formatDateDisplay(startDate)} and {formatDateDisplay(endDate)} —
+              no AI invention.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ReadAloudButton text={handoffText} />
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-neel-soft cursor-pointer"
+              className="carey-btn carey-btn-secondary min-h-[40px] px-3.5 py-2 text-[15px]"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-tulsi" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-tulsi shrink-0" strokeWidth={2.2} aria-hidden="true" />
                   <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <Copy className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
                   <span>Copy</span>
                 </>
               )}
@@ -99,21 +104,21 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 rounded-md bg-neel px-3 py-2 text-sm font-semibold text-card cursor-pointer"
+              className="carey-btn carey-btn-primary min-h-[40px] px-3.5 py-2 text-[15px]"
             >
-              <Download className="w-4 h-4" aria-hidden="true" />
+              <Download className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
               <span>Download .txt</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
-            <span>Person</span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 border-t border-line">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-ink min-w-0">
+            <span>Person cared for</span>
             <select
               value={personId}
               onChange={(e) => setPersonId(e.target.value)}
-              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
+              className="carey-control min-h-[44px] px-3 py-2 text-[16px]"
             >
               {state.people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -122,71 +127,60 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
-            <span>From</span>
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-ink min-w-0">
+            <span>From date</span>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
+              className="carey-control min-h-[44px] px-3 py-2 text-[16px]"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-bold text-ink">
-            <span>To</span>
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-ink min-w-0">
+            <span>To date</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-md border border-stone bg-card px-3 py-2.5 text-base font-normal text-ink"
+              className="carey-control min-h-[44px] px-3 py-2 text-[16px]"
             />
           </label>
         </div>
       </section>
 
-      {/* Six Sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Priority-First Coordination Grid (6 Deterministic Sections) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <HandoffSection
-          title="What happened"
-          tone="card"
-          border="neel"
-          icon={<Calendar className="w-5 h-5 text-neel shrink-0" aria-hidden="true" />}
+          title="Needs clarification"
+          count={report.needsClarification.length}
+          tone={report.needsClarification.length > 0 ? "haldi" : "card"}
+          border={report.needsClarification.length > 0 ? "haldi" : "stone"}
+          icon={
+            <HelpCircle
+              className="w-5 h-5 text-ink shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          }
         >
-          {report.whatHappened.length === 0 ? (
-            <EmptyNote text="No updates in this date range." />
+          {report.needsClarification.length === 0 ? (
+            <EmptyNote text="Nothing needing clarification." />
           ) : (
-            <ul className="border-l-2 border-line pl-3 flex flex-col divide-y divide-line">
-              {report.whatHappened.map((u) => (
-                <li key={u.id} className="py-2 first:pt-0 last:pb-0">
-                  <div className="font-bold text-ink text-[15px]">{u.summary}</div>
-                  <div className="text-xs font-medium text-mist">
-                    {u.eventDate ? formatDateDisplay(u.eventDate) : "Date unclear"}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </HandoffSection>
-
-        <HandoffSection
-          title="Completed"
-          tone="tulsi"
-          border="tulsi"
-          icon={<Check className="w-5 h-5 text-tulsi shrink-0" aria-hidden="true" />}
-        >
-          {report.completed.length === 0 ? (
-            <EmptyNote text="Nothing marked completed in this range." />
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {report.completed.map((i) => (
+            <ul className="flex flex-col gap-2.5">
+              {report.needsClarification.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-line bg-card p-2.5 flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-[6px] border border-stone bg-card p-3 flex flex-col gap-1"
                 >
-                  <div className="text-ink text-[15px]">
-                    <span className="font-bold">{i.task.title}</span>
+                  <div className="text-[16px] font-semibold text-ink">
+                    {i.task.title}
                     {i.ownerName ? ` (${i.ownerName})` : ""}
                   </div>
-                  <TaskStatusBadge status="completed" />
+                  {i.note && (
+                    <div className="rounded-[4px] border-l-[3px] border-haldi bg-haldi-soft px-2.5 py-1 text-[14px] font-medium text-ink">
+                      {i.note}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -195,22 +189,31 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
 
         <HandoffSection
           title="Pending"
-          tone="neel"
-          border="neel"
-          icon={<Clock className="w-5 h-5 text-neel shrink-0" aria-hidden="true" />}
+          count={report.pending.length}
+          tone={report.pending.length > 0 ? "neel" : "card"}
+          border={report.pending.length > 0 ? "neel" : "stone"}
+          icon={
+            <Clock
+              className="w-5 h-5 text-neel shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          }
         >
           {report.pending.length === 0 ? (
             <EmptyNote text="No pending tasks." />
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {report.pending.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-line bg-card p-2.5 flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-[6px] border border-stone bg-card p-3 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div>
-                    <span className="font-bold text-ink text-[15px]">{i.task.title}</span>{" "}
-                    <span className="text-xs text-mist block sm:inline">
+                  <div className="min-w-0">
+                    <span className="text-[16px] font-semibold text-ink">
+                      {i.task.title}
+                    </span>{" "}
+                    <span className="text-[14px] text-mist block sm:inline">
                       (
                       {i.task.dueDate
                         ? `due ${formatDateDisplay(i.task.dueDate)}`
@@ -227,9 +230,16 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
 
         <HandoffSection
           title="Upcoming deadlines"
+          count={report.upcomingDeadlines.length}
           tone="card"
           border="stone"
-          icon={<Calendar className="w-5 h-5 text-neel shrink-0" aria-hidden="true" />}
+          icon={
+            <Calendar
+              className="w-5 h-5 text-neel shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          }
         >
           {report.upcomingDeadlines.length === 0 ? (
             <EmptyNote text="No dated deadlines." />
@@ -238,12 +248,14 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               {report.upcomingDeadlines.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-line bg-kora p-2.5 text-ink"
+                  className="rounded-[6px] border border-stone bg-kora p-3 text-ink"
                 >
-                  <span className="font-bold text-neel text-sm">
+                  <span className="text-[15px] font-bold text-neel">
                     {formatDateDisplay(i.task.dueDate)}:
                   </span>{" "}
-                  <span className="font-semibold text-[15px]">{i.task.title}</span>
+                  <span className="text-[16px] font-semibold">
+                    {i.task.title}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -252,9 +264,16 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
 
         <HandoffSection
           title="Confirmed responsibility"
-          tone="tulsi"
-          border="tulsi"
-          icon={<ShieldCheck className="w-5 h-5 text-tulsi shrink-0" aria-hidden="true" />}
+          count={report.confirmedResponsibility.length}
+          tone={report.confirmedResponsibility.length > 0 ? "tulsi" : "card"}
+          border={report.confirmedResponsibility.length > 0 ? "tulsi" : "stone"}
+          icon={
+            <ShieldCheck
+              className="w-5 h-5 text-tulsi shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          }
         >
           {report.confirmedResponsibility.length === 0 ? (
             <EmptyNote text="No tasks confirmed in Carey yet." />
@@ -263,9 +282,10 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
               {report.confirmedResponsibility.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-line bg-card p-2.5 text-ink text-[15px]"
+                  className="rounded-[6px] border border-stone bg-card p-3 text-[16px] text-ink"
                 >
-                  <strong>{i.ownerName}:</strong> {i.task.title}
+                  <strong className="font-semibold">{i.ownerName}:</strong>{" "}
+                  {i.task.title}
                 </li>
               ))}
             </ul>
@@ -273,29 +293,65 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
         </HandoffSection>
 
         <HandoffSection
-          title="Needs clarification"
-          tone={report.needsClarification.length > 0 ? "haldi" : "card"}
-          border={report.needsClarification.length > 0 ? "haldi" : "stone"}
-          icon={<HelpCircle className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />}
+          title="What happened"
+          count={report.whatHappened.length}
+          tone="card"
+          border="neel"
+          icon={
+            <Calendar
+              className="w-5 h-5 text-neel shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          }
         >
-          {report.needsClarification.length === 0 ? (
-            <EmptyNote text="Nothing needing clarification." />
+          {report.whatHappened.length === 0 ? (
+            <EmptyNote text="No updates in this date range." />
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {report.whatHappened.map((u) => (
+                <li key={u.id} className="py-2.5 first:pt-0 last:pb-0">
+                  <div className="text-[16px] font-semibold text-ink">
+                    {u.summary}
+                  </div>
+                  <div className="text-[14px] text-mist">
+                    {u.eventDate
+                      ? formatDateDisplay(u.eventDate)
+                      : "Date unclear"}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </HandoffSection>
+
+        <HandoffSection
+          title="Completed"
+          count={report.completed.length}
+          tone={report.completed.length > 0 ? "tulsi" : "card"}
+          border={report.completed.length > 0 ? "tulsi" : "stone"}
+          icon={
+            <Check
+              className="w-5 h-5 text-tulsi shrink-0"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
+          }
+        >
+          {report.completed.length === 0 ? (
+            <EmptyNote text="Nothing marked completed in this range." />
           ) : (
             <ul className="flex flex-col gap-2">
-              {report.needsClarification.map((i) => (
+              {report.completed.map((i) => (
                 <li
                   key={i.task.id}
-                  className="rounded-md border border-line bg-card p-2.5 flex flex-col gap-1"
+                  className="rounded-[6px] border border-stone bg-card p-3 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div className="font-bold text-ink text-[15px]">
-                    {i.task.title}
+                  <div className="text-[16px] text-ink">
+                    <span className="font-semibold">{i.task.title}</span>
                     {i.ownerName ? ` (${i.ownerName})` : ""}
                   </div>
-                  {i.note && (
-                    <div className="text-xs font-semibold text-ink bg-haldi-soft border-l-4 border-haldi px-2.5 py-1 rounded-md">
-                      {i.note}
-                    </div>
-                  )}
+                  <TaskStatusBadge status="completed" />
                 </li>
               ))}
             </ul>
@@ -308,12 +364,14 @@ export function HandoffScreen({ state }: HandoffScreenProps) {
 
 function HandoffSection({
   title,
+  count,
   tone,
   border,
   icon,
   children,
 }: {
   title: string;
+  count: number;
   tone: "card" | "neel" | "tulsi" | "haldi";
   border: "neel" | "tulsi" | "haldi" | "stone";
   icon: React.ReactNode;
@@ -330,24 +388,31 @@ function HandoffSection({
 
   const borderClass =
     border === "neel"
-      ? "border-neel"
+      ? "border-l-neel"
       : border === "tulsi"
-        ? "border-tulsi"
+        ? "border-l-tulsi"
         : border === "haldi"
-          ? "border-haldi"
-          : "border-stone";
+          ? "border-l-haldi"
+          : "border-l-stone";
 
   return (
-    <section className={`${toneClass} rounded-md border-l-4 ${borderClass} p-4 flex flex-col gap-3`}>
-      <h3 className="text-base font-bold text-ink flex items-center gap-2">
-        {icon}
-        <span>{title}</span>
-      </h3>
+    <section
+      className={`${toneClass} rounded-[8px] border border-stone border-l-4 ${borderClass} p-5 flex flex-col gap-3`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display text-[19px] font-bold text-ink flex items-center gap-2 leading-[1.25]">
+          {icon}
+          <span>{title}</span>
+        </h3>
+        <span className="font-display text-[18px] font-bold text-ink tabular-nums">
+          {count}
+        </span>
+      </div>
       {children}
     </section>
   );
 }
 
 function EmptyNote({ text }: { text: string }) {
-  return <p className="text-sm text-mist">{text}</p>;
+  return <p className="text-[15px] text-mist">{text}</p>;
 }

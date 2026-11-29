@@ -13,6 +13,7 @@ import {
   Mic,
   PlusCircle,
   RotateCcw,
+  Users,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -47,6 +48,29 @@ function detectBrowserVoiceTier(transcribeAvailable: boolean): VoiceTier {
   if (hasSpeech) return "V3";
   return "V4";
 }
+
+const PAGE_META: Record<NavTab, { title: string; description: string }> = {
+  home: {
+    title: "Home",
+    description: "Family care overview, open items, and recent activity",
+  },
+  add: {
+    title: "Add update",
+    description: "Record or type a note and verify extracted details before saving",
+  },
+  timeline: {
+    title: "Timeline",
+    description: "Chronological ledger of saved updates, commitments, and tasks",
+  },
+  ask: {
+    title: "Ask Carey",
+    description: "Questions answered strictly from saved family records",
+  },
+  handoff: {
+    title: "Handoff",
+    description: "Deterministic summary for the next caregiver",
+  },
+};
 
 export function CareyApp() {
   const [state, setState] = useState<CareCircleState | null>(null);
@@ -209,7 +233,7 @@ export function CareyApp() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 bg-kora">
         <CareyLogo variant="mark" size="lg" decorative />
-        <p className="font-display text-2xl font-bold text-ink">
+        <p className="font-display text-2xl font-semibold text-ink">
           Loading {BRAND.name}…
         </p>
       </div>
@@ -223,7 +247,12 @@ export function CareyApp() {
         ? "V1 + V3 (Browser)"
         : "V1 (Text)";
 
-  const navItems: { id: NavTab; label: string; fullLabel: string; icon: typeof Home }[] = [
+  const navItems: {
+    id: NavTab;
+    label: string;
+    fullLabel: string;
+    icon: typeof Home;
+  }[] = [
     { id: "home", label: "Home", fullLabel: "Home", icon: Home },
     { id: "add", label: "Add", fullLabel: "Add update", icon: PlusCircle },
     { id: "timeline", label: "Timeline", fullLabel: "Timeline", icon: Clock },
@@ -231,50 +260,72 @@ export function CareyApp() {
     { id: "handoff", label: "Handoff", fullLabel: "Handoff", icon: ClipboardList },
   ];
 
-  const pageTitle = navItems.find((i) => i.id === tab)?.fullLabel ?? "Carey";
+  const meta = PAGE_META[tab];
 
   return (
     <div className="min-h-screen flex bg-kora text-ink">
-      {/* ─── DESKTOP SIDEBAR ─── */}
+      {/* ─── DESKTOP NAVIGATION RAIL (Warm Card surface with crisp Line rule) ─── */}
       <aside
-        className={`hidden md:flex flex-col fixed inset-y-0 left-0 z-30 bg-ink text-card transition-all duration-200 ${
-          sidebarCollapsed ? "w-[68px]" : "w-[var(--sidebar-width)]"
+        aria-label="Workspace sidebar"
+        className={`hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen shrink-0 bg-card border-r border-line ${
+          sidebarCollapsed ? "w-[72px]" : "w-[var(--sidebar-width)]"
         }`}
       >
-        {/* Sidebar Header */}
-        <div className={`flex items-center border-b border-card/10 ${sidebarCollapsed ? "justify-center px-2 py-4" : "justify-between px-5 py-4"}`}>
-          {sidebarCollapsed ? (
-            <button
-              type="button"
-              onClick={() => handleNavigate("home")}
-              className="cursor-pointer"
-              aria-label="Carey home"
-            >
-              <CareyLogo variant="mark" size="sm" decorative />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleNavigate("home")}
-              className="cursor-pointer"
-              aria-label="Carey home"
-            >
-              <CareyLogo variant="reversed" size="sm" />
-            </button>
-          )}
+        {/* Brand Rail Header */}
+        <div
+          className={`flex items-center h-[68px] border-b border-line shrink-0 ${
+            sidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
           <button
             type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className={`text-line hover:text-card cursor-pointer ${sidebarCollapsed ? "hidden" : ""}`}
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => handleNavigate("home")}
+            className="inline-flex items-center rounded-[6px] p-1 cursor-pointer hover:bg-kora"
+            aria-label="Carey home"
           >
-            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            {sidebarCollapsed ? (
+              <CareyLogo variant="mark" size="sm" decorative />
+            ) : (
+              <CareyLogo variant="compact" size="sm" />
+            )}
           </button>
+
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-mist hover:text-ink hover:bg-kora cursor-pointer"
+              aria-label="Collapse navigation rail"
+              title="Collapse navigation rail"
+            >
+              <ChevronLeft className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto sidebar-scroll py-3">
-          <ul className="flex flex-col gap-1 px-2">
+        {/* Care Circle Workspace Identifier */}
+        {!sidebarCollapsed && (
+          <div className="px-4 pt-4 pb-2">
+            <div className="flex items-center gap-2 rounded-[6px] bg-kora border border-line px-3 py-2">
+              <Users className="w-4 h-4 text-neel shrink-0" strokeWidth={1.9} aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-ink truncate leading-[1.3]">
+                  {state.circleName}
+                </div>
+                <div className="text-[12px] text-mist leading-[1.3]">
+                  Shared care circle
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Primary Rail Links */}
+        <nav
+          aria-label="Primary navigation"
+          className="flex-1 overflow-y-auto sidebar-scroll py-2"
+        >
+          <ul className="flex flex-col gap-1 px-2.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -283,15 +334,22 @@ export function CareyApp() {
                   <button
                     type="button"
                     aria-current={active ? "page" : undefined}
-                    onClick={() => handleNavigate(item.id)}
-                    className={`flex items-center gap-3 w-full rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors cursor-pointer ${
-                      active
-                        ? "bg-neel text-card"
-                        : "text-line hover:text-card hover:bg-card/5"
-                    } ${sidebarCollapsed ? "justify-center" : ""}`}
+                    aria-label={sidebarCollapsed ? item.fullLabel : undefined}
                     title={sidebarCollapsed ? item.fullLabel : undefined}
+                    onClick={() => handleNavigate(item.id)}
+                    className={`flex items-center gap-3 w-full min-h-[44px] rounded-[6px] px-3 py-2 text-[15px] leading-[1.35] transition-colors cursor-pointer ${
+                      active
+                        ? "bg-neel-soft text-ink font-semibold border border-stone border-l-[3px] border-l-neel"
+                        : "text-mist font-medium border border-transparent hover:text-ink hover:bg-kora"
+                    } ${sidebarCollapsed ? "justify-center px-0" : ""}`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${
+                        active ? "text-neel" : "text-mist"
+                      }`}
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
                     {!sidebarCollapsed && <span>{item.fullLabel}</span>}
                   </button>
                 </li>
@@ -300,62 +358,69 @@ export function CareyApp() {
           </ul>
         </nav>
 
-        {/* Sidebar Footer */}
-        {!sidebarCollapsed && (
-          <div className="border-t border-card/10 px-4 py-3 flex flex-col gap-2">
-            <div className="flex items-center gap-1.5 text-xs text-line">
-              {status.llm ? (
-                <span className="inline-flex items-center gap-1 text-tulsi-soft">
-                  <Check className="w-3 h-3" aria-hidden="true" />
-                  LLM
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-haldi">
-                  <HelpCircle className="w-3 h-3" aria-hidden="true" />
-                  Demo
-                </span>
-              )}
-              <span className="text-card/30">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Mic className="w-3 h-3" aria-hidden="true" />
-                {voiceLabel}
-              </span>
-            </div>
-            <p className="text-[11px] text-card/40 leading-tight">
-              {state.circleName}
+        {/* Rail Footer */}
+        <div className="border-t border-line p-3 shrink-0">
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(false)}
+              className="flex items-center justify-center w-full min-h-[40px] rounded-[6px] border border-stone bg-kora text-ink hover:bg-neel-soft cursor-pointer"
+              aria-label="Expand navigation rail"
+              title="Expand navigation rail"
+            >
+              <ChevronRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          ) : (
+            <p className="text-[13px] leading-[1.4] text-mist px-1">
+              Records stay on this device in browser storage.
             </p>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
 
-      {/* ─── MOBILE SIDEBAR OVERLAY ─── */}
+      {/* ─── MOBILE SLIDE-OUT DRAWER ─── */}
       {sidebarOpen && (
-        <div className="md:hidden fixed inset-0 z-40">
+        <div
+          className="md:hidden fixed inset-0 z-40"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div
-            className="absolute inset-0 bg-ink/50"
+            className="absolute inset-0 bg-ink/45"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative w-72 max-w-[85vw] h-full bg-ink text-card flex flex-col">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-card/10">
+          <aside className="relative w-72 max-w-[85vw] h-full bg-card border-r border-stone text-ink flex flex-col">
+            <div className="flex items-center justify-between px-4 h-[64px] border-b border-line">
               <button
                 type="button"
                 onClick={() => handleNavigate("home")}
-                className="cursor-pointer"
+                className="cursor-pointer rounded-[6px] p-1"
                 aria-label="Carey home"
               >
-                <CareyLogo variant="reversed" size="sm" />
+                <CareyLogo variant="compact" size="sm" />
               </button>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="text-line hover:text-card cursor-pointer"
-                aria-label="Close menu"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-[6px] text-ink hover:bg-kora cursor-pointer"
+                aria-label="Close navigation menu"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
-            <nav aria-label="Mobile navigation" className="flex-1 py-3 overflow-y-auto">
+
+            <div className="px-4 pt-4 pb-2">
+              <div className="flex items-center gap-2 rounded-[6px] bg-kora border border-line px-3 py-2">
+                <Users className="w-4 h-4 text-neel shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <span className="text-[14px] font-semibold text-ink">
+                  {state.circleName}
+                </span>
+              </div>
+            </div>
+
+            <nav aria-label="Drawer navigation" className="flex-1 py-2 overflow-y-auto">
               <ul className="flex flex-col gap-1 px-3">
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -366,13 +431,19 @@ export function CareyApp() {
                         type="button"
                         aria-current={active ? "page" : undefined}
                         onClick={() => handleNavigate(item.id)}
-                        className={`flex items-center gap-3 w-full rounded-md px-4 py-3 text-base font-semibold transition-colors cursor-pointer ${
+                        className={`flex items-center gap-3 w-full min-h-[48px] rounded-[6px] px-3.5 py-2.5 text-[16px] transition-colors cursor-pointer ${
                           active
-                            ? "bg-neel text-card"
-                            : "text-line hover:text-card hover:bg-card/5"
+                            ? "bg-neel-soft text-ink font-semibold border border-stone border-l-[3px] border-l-neel"
+                            : "text-ink font-medium hover:bg-kora"
                         }`}
                       >
-                        <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <Icon
+                          className={`w-5 h-5 shrink-0 ${
+                            active ? "text-neel" : "text-mist"
+                          }`}
+                          strokeWidth={1.9}
+                          aria-hidden="true"
+                        />
                         <span>{item.fullLabel}</span>
                       </button>
                     </li>
@@ -380,53 +451,57 @@ export function CareyApp() {
                 })}
               </ul>
             </nav>
-            <div className="border-t border-card/10 px-5 py-3 text-xs text-line">
-              <p>{state.circleName}</p>
+
+            <div className="border-t border-line px-4 py-3 text-[13px] text-mist">
+              {BRAND.tagline}
             </div>
           </aside>
         </div>
       )}
 
-      {/* ─── MAIN CONTENT AREA ─── */}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-200 ${
-        sidebarCollapsed ? "md:ml-[68px]" : "md:ml-[var(--sidebar-width)]"
-      }`}>
-        {/* ─── TOP HEADER ─── */}
+      {/* ─── MAIN WORKSPACE COLUMN ─── */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* ─── COMPACT TOP HEADER ─── */}
         <header className="sticky top-0 z-20 bg-card border-b border-line">
-          <div className="max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-3 h-14 md:h-[60px]">
-              {/* Mobile: hamburger + page title */}
-              <div className="flex items-center gap-3">
+          <div className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-2 sm:gap-3 py-2.5 min-h-[60px] sm:min-h-[68px]">
+              {/* Left: Mobile Menu + Compact Mark + Page Context */}
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(true)}
-                  className="md:hidden p-1.5 rounded-md text-ink hover:bg-kora cursor-pointer"
-                  aria-label="Open menu"
+                  className="md:hidden inline-flex items-center justify-center w-11 h-11 -ml-1.5 rounded-[6px] text-ink hover:bg-kora cursor-pointer shrink-0"
+                  aria-label="Open navigation menu"
                 >
-                  <Menu className="w-5 h-5" />
+                  <Menu className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => handleNavigate("home")}
-                  className="md:hidden cursor-pointer"
+                  className="md:hidden shrink-0 rounded-[6px] p-0.5 cursor-pointer"
                   aria-label="Carey home"
                 >
                   <CareyLogo variant="mark" size="sm" decorative />
                 </button>
-                <h1 className="text-lg md:text-xl font-display font-bold text-ink">
-                  {pageTitle}
-                </h1>
+                <div className="min-w-0">
+                  <h1 className="font-display text-[19px] sm:text-[26px] lg:text-[28px] font-bold tracking-tight text-ink leading-[1.2] truncate">
+                    {meta.title}
+                  </h1>
+                  <p className="hidden lg:block text-[14px] text-mist leading-[1.4] truncate">
+                    {meta.description}
+                  </p>
+                </div>
               </div>
 
-              {/* Right: member selector + reset */}
-              <div className="flex items-center gap-2 md:gap-3">
-                <label className="hidden sm:flex items-center gap-2 text-sm font-medium text-mist">
-                  <span className="hidden lg:inline">Member:</span>
+              {/* Right: Single Member Switcher + Reset Demo */}
+              <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <label className="flex items-center gap-2 text-[14px] font-medium text-mist">
+                  <span className="hidden sm:inline">Member:</span>
                   <select
                     aria-label="Switch member"
                     value={state.activeMemberId}
                     onChange={(e) => handleSwitchMember(e.target.value)}
-                    className="rounded-md border border-line bg-card px-2.5 py-1.5 text-sm font-medium text-ink"
+                    className="carey-control min-h-[40px] px-2 sm:px-2.5 py-1.5 text-[14px] sm:text-[15px] font-medium max-w-[94px] sm:max-w-none"
                   >
                     {state.members.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -436,59 +511,49 @@ export function CareyApp() {
                   </select>
                 </label>
 
+                <span className="hidden sm:block h-6 w-px bg-line" aria-hidden="true" />
+
                 <button
                   type="button"
                   onClick={handleResetDemo}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-kora px-2.5 py-1.5 text-sm font-semibold text-ink hover:bg-neel-soft cursor-pointer"
+                  aria-label="Reset demo data"
+                  title="Reset demo data"
+                  className="carey-btn carey-btn-secondary min-h-[40px] px-2.5 sm:px-3 py-1.5 text-[14px] bg-kora"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
                   <span className="hidden sm:inline">Reset demo</span>
                 </button>
-
-                {/* Mobile member selector */}
-                <select
-                  aria-label="Switch member"
-                  value={state.activeMemberId}
-                  onChange={(e) => handleSwitchMember(e.target.value)}
-                  className="sm:hidden rounded-md border border-line bg-card px-2 py-1.5 text-sm font-medium text-ink max-w-[100px]"
-                >
-                  {state.members.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
               </div>
             </div>
 
-            {/* Status indicators - subtle row */}
-            <div className="flex items-center gap-2 pb-2 -mt-1 text-xs">
-              <span className="inline-flex items-center gap-1 text-stone">
-                Demo data
+            {/* Secondary Prototype Mode & Voice Status Strip (Rectangular Badges) */}
+            <div className="flex flex-wrap items-center gap-2 pb-2.5 pt-1 border-t border-line/60">
+              <span className="inline-flex items-center rounded-[4px] border border-stone bg-kora px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-ink">
+                Demo: synthetic data
               </span>
-              <span className="text-line">·</span>
+
               {status.llm ? (
-                <span className="inline-flex items-center gap-1 text-tulsi font-medium">
-                  <Check className="w-3 h-3" aria-hidden="true" />
-                  LLM ({status.model})
+                <span className="inline-flex items-center gap-1 rounded-[4px] border border-tulsi bg-tulsi px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-card">
+                  <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                  <span>Mode: LLM ({status.model})</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-stone font-medium">
-                  <HelpCircle className="w-3 h-3" aria-hidden="true" />
-                  Demo mode
+                <span className="inline-flex items-center gap-1 rounded-[4px] border border-stone border-l-[3px] border-l-haldi bg-haldi-soft px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-ink">
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
+                  <span>Mode: Demo (no API key)</span>
                 </span>
               )}
-              <span className="text-line">·</span>
-              <span className="inline-flex items-center gap-1 text-stone">
-                <Mic className="w-3 h-3" aria-hidden="true" />
-                Voice: {voiceLabel}
+
+              <span className="inline-flex items-center gap-1 rounded-[4px] border border-stone bg-card px-2 py-0.5 text-[12px] font-semibold leading-[1.35] text-mist">
+                <Mic className="w-3.5 h-3.5 shrink-0 text-neel" strokeWidth={2} aria-hidden="true" />
+                <span>Voice: {voiceLabel}</span>
               </span>
             </div>
           </div>
         </header>
 
-        {/* ─── PAGE CONTENT ─── */}
-        <main className="flex-1">
+        {/* ─── SCREEN CONTENT ─── */}
+        <main className="flex-1 min-w-0">
           {tab === "home" && (
             <HomeScreen
               state={state}
@@ -526,34 +591,40 @@ export function CareyApp() {
           {tab === "handoff" && <HandoffScreen state={state} />}
         </main>
 
-        {/* ─── FOOTER ─── */}
-        <footer className="bg-ink text-card/70 border-t border-card/10 mt-auto pb-16 md:pb-0">
-          <div className="max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 py-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="hidden sm:block shrink-0">
-                <CareyLogo variant="reversed" size="sm" />
+        {/* ─── CALM FOOTER & SAFETY DISCLOSURES ─── */}
+        <footer className="border-t border-line bg-kora mt-10 pb-24 md:pb-0">
+          <div className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="shrink-0">
+                <CareyLogo variant="primary" size="sm" />
               </div>
-              <div className="text-xs leading-relaxed flex flex-col gap-1 max-w-xl">
+              <div className="text-[14px] leading-[1.5] text-mist flex flex-col gap-1.5 max-w-2xl">
                 <p>
-                  <strong className="text-card">Coordination only:</strong> Carey
-                  does not provide medical diagnosis, treatment advice, triage, or
-                  emergency support. AI summaries are not a clinical record.
+                  <strong className="font-semibold text-ink">
+                    Coordination only:
+                  </strong>{" "}
+                  Carey does not provide medical diagnosis, treatment advice,
+                  triage, or emergency support. AI summaries are not a clinical
+                  record.
                 </p>
                 <p>
-                  <strong className="text-card">Single-device prototype:</strong>{" "}
-                  All records live in this browser&apos;s localStorage. &ldquo;Switch
-                  member&rdquo; simulates relatives on one device; there is no
-                  multi-user sync, push notifications, or live monitoring.
+                  <strong className="font-semibold text-ink">
+                    Single-device prototype:
+                  </strong>{" "}
+                  All records live in this browser&apos;s localStorage.
+                  &ldquo;Switch member&rdquo; simulates relatives on one device;
+                  there is no multi-user sync, push notifications, or live
+                  monitoring.
                 </p>
               </div>
             </div>
           </div>
         </footer>
 
-        {/* ─── MOBILE BOTTOM NAVIGATION ─── */}
+        {/* ─── MOBILE BOTTOM NAVIGATION (375px-friendly 44px+ targets) ─── */}
         <nav
-          aria-label="Mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t border-line z-30"
+          aria-label="Mobile bottom navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t border-stone z-30 pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-5">
             {navItems.map((item) => {
@@ -565,15 +636,14 @@ export function CareyApp() {
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => handleNavigate(item.id)}
-                  className={`flex flex-col items-center justify-center py-2 px-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                  className={`flex flex-col items-center justify-center min-h-[54px] py-1.5 px-1 text-[12px] leading-[1.2] transition-colors cursor-pointer ${
                     active
-                      ? "text-neel"
-                      : "text-mist hover:text-ink"
+                      ? "bg-neel-soft text-neel border-t-[3px] border-t-neel font-bold"
+                      : "text-ink font-medium border-t-[3px] border-t-transparent hover:bg-kora"
                   }`}
                 >
-                  <Icon className={`w-5 h-5 mb-0.5 ${active ? "text-neel" : ""}`} aria-hidden="true" />
+                  <Icon className="w-5 h-5 mb-0.5 shrink-0" strokeWidth={active ? 2.2 : 1.85} aria-hidden="true" />
                   <span>{item.label}</span>
-                  {active && <span className="block w-5 h-0.5 bg-haldi mt-0.5" />}
                 </button>
               );
             })}

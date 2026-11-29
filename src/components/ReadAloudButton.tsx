@@ -52,16 +52,16 @@ export function ReadAloudButton({
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex items-center gap-2 rounded-md border border-stone bg-card px-4 py-2.5 text-base font-semibold text-neel hover:bg-neel-soft cursor-pointer"
+      className="carey-btn carey-btn-secondary min-h-[40px] px-3.5 py-2 text-[15px] text-neel"
     >
       {speaking ? (
         <>
-          <VolumeX className="w-5 h-5" aria-hidden="true" />
+          <VolumeX className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Stop reading</span>
         </>
       ) : (
         <>
-          <Volume2 className="w-5 h-5" aria-hidden="true" />
+          <Volume2 className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>{label}</span>
         </>
       )}

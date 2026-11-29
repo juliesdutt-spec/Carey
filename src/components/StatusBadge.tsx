@@ -14,15 +14,15 @@ import type { CommitmentLevel, TaskStatus } from "@/lib/types";
 export function TaskStatusBadge({ status }: { status: TaskStatus }) {
   if (status === "completed") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-tulsi px-2.5 py-1 text-sm font-semibold text-card">
-        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-tulsi bg-tulsi px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-card">
+        <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
         <span>Completed</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-neel-soft border border-stone px-2.5 py-1 text-sm font-semibold text-ink">
-      <Clock className="w-4 h-4 shrink-0 text-neel" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone bg-neel-soft px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+      <Clock className="w-3.5 h-3.5 shrink-0 text-neel" strokeWidth={2} aria-hidden="true" />
       <span>Pending</span>
     </span>
   );
@@ -30,8 +30,8 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
 export function NeedsConfirmationBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-haldi-soft border border-stone border-l-4 border-l-haldi px-2.5 py-1 text-sm font-semibold text-ink">
-      <HelpCircle className="w-4 h-4 shrink-0 text-ink" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone border-l-[3px] border-l-haldi bg-haldi-soft px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+      <HelpCircle className="w-3.5 h-3.5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
       <span>Needs confirmation</span>
     </span>
   );
@@ -49,8 +49,8 @@ export function CommitmentBadge({
 
   if (commitment === "confirmed") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-tulsi px-2.5 py-1 text-sm font-semibold text-card">
-        <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-tulsi bg-tulsi px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-card">
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span>{label}</span>
       </span>
     );
@@ -58,8 +58,8 @@ export function CommitmentBadge({
 
   if (commitment === "accepted") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-neel-soft border border-stone px-2.5 py-1 text-sm font-semibold text-ink">
-        <Clock className="w-4 h-4 shrink-0 text-neel" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone bg-neel-soft px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+        <Clock className="w-3.5 h-3.5 shrink-0 text-neel" strokeWidth={2} aria-hidden="true" />
         <span>{label}</span>
       </span>
     );
@@ -67,8 +67,8 @@ export function CommitmentBadge({
 
   if (commitment === "offered") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-haldi-soft border border-stone border-l-4 border-l-haldi px-2.5 py-1 text-sm font-semibold text-ink">
-        <HandHelping className="w-4 h-4 shrink-0 text-ink" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone border-l-[3px] border-l-haldi bg-haldi-soft px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+        <HandHelping className="w-3.5 h-3.5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
         <span>{label}</span>
       </span>
     );
@@ -76,16 +76,16 @@ export function CommitmentBadge({
 
   if (commitment === "suggested") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-haldi-soft border border-stone px-2.5 py-1 text-sm font-semibold text-ink">
-        <HelpCircle className="w-4 h-4 shrink-0 text-ink" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone bg-haldi-soft px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+        <HelpCircle className="w-3.5 h-3.5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
         <span>{label}</span>
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-kora border border-stone px-2.5 py-1 text-sm font-semibold text-ink">
-      <UserMinus className="w-4 h-4 shrink-0 text-mist" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-stone bg-kora px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink">
+      <UserMinus className="w-3.5 h-3.5 shrink-0 text-mist" strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
