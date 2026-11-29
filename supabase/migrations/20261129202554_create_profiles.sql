@@ -3,6 +3,10 @@
 -- least-privilege column grants, immutable-role enforcement, and safe auth.users signup sync.
 -- Idempotent where safe; never drops or truncates existing user data.
 
+-- 0. Private schema for internal trigger helpers (keeps SECURITY DEFINER functions out of exposed schemas)
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+
 -- 1. Create public.profiles linked 1:1 to auth.users
 CREATE TABLE IF NOT EXISTS public.profiles (
   id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
@@ -26,8 +30,6 @@ LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
-  -- If an API caller running under an unprivileged role attempts to modify id, role, or created_at, reject it.
-  -- Server/admin database roles (postgres, supabase_admin, service_role) remain able to manage roles cleanly.
   IF current_user IN ('anon', 'authenticated') THEN
     IF NEW.id IS DISTINCT FROM OLD.id THEN
       RAISE EXCEPTION 'Cannot change profile id';
@@ -52,7 +54,7 @@ CREATE TRIGGER on_profiles_before_update
   EXECUTE FUNCTION public.handle_profile_before_update();
 
 -- 3. Auto-provision profile row cleanly on auth.users signup (never trusts client role claims)
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+CREATE OR REPLACE FUNCTION private.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -67,7 +69,6 @@ BEGIN
     'Family Member'
   );
 
-  -- Enforce display_name max constraint safely
   resolved_name := left(resolved_name, 120);
 
   INSERT INTO public.profiles (id, display_name, role)
@@ -78,11 +79,13 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION private.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
-  EXECUTE FUNCTION public.handle_new_user();
+  EXECUTE FUNCTION private.handle_new_user();
 
 -- 4. Enable Row Level Security (strictly denies all unauthenticated / public reads and writes)
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;

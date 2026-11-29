@@ -4,7 +4,7 @@ This folder contains version-controlled PostgreSQL schema and Row Level Security
 
 ## Migrations
 
-1. [`migrations/20261130000001_create_profiles.sql`](./migrations/20261130000001_create_profiles.sql)
+1. [`migrations/20261129202554_create_profiles.sql`](./migrations/20261129202554_create_profiles.sql)
    - Creates `public.profiles` linked 1:1 to `auth.users(id)` with `ON DELETE CASCADE`.
    - Stores only non-sensitive profile metadata (`id`, `display_name`, internal `role`, `created_at`, `updated_at`). Never stores passwords or clinical records.
    - Automatically provisions a `'member'` profile on signup via `auth.users` trigger (`handle_new_user`), ignoring any client-supplied role metadata.
@@ -24,7 +24,7 @@ npx supabase db push
 ### Option B: Supabase Dashboard SQL Editor
 
 1. Open your Supabase project dashboard -> **SQL Editor** -> **New query**.
-2. Paste the contents of [`migrations/20261130000001_create_profiles.sql`](./migrations/20261130000001_create_profiles.sql).
+2. Paste the contents of [`migrations/20261129202554_create_profiles.sql`](./migrations/20261129202554_create_profiles.sql).
 3. Run the query and verify `public.profiles` exists under **Table Editor** with RLS enabled.
 
 ## Auth Redirect URL Configuration
